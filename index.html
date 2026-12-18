@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>300-300 Copper Busbar Calculator</title>
+  <style>
+    :root {
+      --bg-base: #0b0f14;
+      --bg-panel: #131922;
+      --bg-panel-alt: #1a222f;
+      --bg-input: #0e131b;
+      --border: #2a3446;
+      --border-strong: #3d4b63;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --copper: #c87533;
+      --copper-bright: #f59e0b;
+      --copper-soft: rgba(200, 117, 51, 0.18);
+      --copper-border: rgba(245, 158, 11, 0.45);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .topbar {
+      background: linear-gradient(180deg, #161e2b 0%, #0f151e 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #e08e45 0%, #9a4f1b 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0b0f14;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      box-shadow: 0 2px 10px rgba(200, 117, 51, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-panel-alt);
+      color: var(--text-main);
+      padding: 8px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover {
+      background: #232e40;
+      border-color: #4f607d;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #e08e45 0%, #b56122 100%);
+      border-color: #924b17;
+      color: #0b0f14;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(180deg, #f09e54 0%, #c87533 100%);
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 0.76rem;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: rgba(248, 113, 113, 0.35);
+      color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: rgba(248, 113, 113, 0.25);
+    }
+
+    /* Main Grid */
+    .workspace {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 20px 40px;
+      display: grid;
+      grid-template-columns: 390px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 11px 16px;
+      background: var(--bg-panel-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #f09e54;
+    }
+
+    .card-subtitle {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .card-body {
+      padding: 14px 16px;
+    }
+
+    /* Forms */
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .helper-note {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      margin-top: 3px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap input, .field select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      padding: 8px 10px;
+      outline: none;
+    }
+
+    .input-wrap input.has-unit {
+      padding-right: 34px;
+    }
+
+    .input-unit {
+      position: absolute;
+      right: 9px;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+      pointer-events: none;
+    }
+
+    input:focus, select:focus {
+      border-color: #f09e54;
+      box-shadow: 0 0 0 2px rgba(240, 158, 84, 0.2);
+    }
+
+    /* Segmented toggle */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      justify-content: center;
+      padding: 7px 8px;
+      font-size: 0.78rem;
+      border-radius: 4px;
+    }
+
+    .segmented button.active {
+      background: var(--copper-soft);
+      color: #f6b26b;
+      border: 1px solid var(--copper-border);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 12px 0;
+    }
+
+    /* Dynamic Builder */
+    .builder-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .leg-block {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .leg-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .leg-badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #f09e54;
+      font-family: var(--font-mono);
+    }
+
+    .holes-section {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .holes-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .holes-title {
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .hole-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 6px;
+      align-items: end;
+      margin-bottom: 6px;
+    }
+
+    .bend-connector {
+      margin: 0 10px;
+      padding: 8px 12px;
+      background: rgba(200, 117, 51, 0.1);
+      border: 1px solid rgba(200, 117, 51, 0.4);
+      border-radius: 8px;
+      display: grid;
+      grid-template-columns: auto 1fr 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .bend-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #f09e54;
+      font-family: var(--font-mono);
+    }
+
+    /* Summary KPI strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .kpi-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+
+    .kpi-card.highlight {
+      border-color: var(--copper-border);
+      background: linear-gradient(180deg, rgba(200, 117, 51, 0.18) 0%, var(--bg-panel) 100%);
+    }
+
+    .kpi-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      margin-top: 4px;
+      font-size: 1.45rem;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      color: var(--text-main);
+    }
+
+    .kpi-card.highlight .kpi-value {
+      color: #f6b26b;
+    }
+
+    .kpi-sub {
+      margin-top: 2px;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+    }
+
+    /* SVG Drawing Stage */
+    .svg-stage {
+      width: 100%;
+      background: #0b1017;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      min-height: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .svg-stage svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .swatch-line {
+      width: 16px;
+      height: 0;
+      border-top: 2px dashed #f59e0b;
+      display: inline-block;
+    }
+
+    /* Coordinate Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th {
+      text-align: left;
+      padding: 9px 12px;
+      background: var(--bg-panel-alt);
+      color: var(--text-muted);
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid rgba(42, 52, 70, 0.7);
+      font-family: var(--font-mono);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      font-family: var(--font-sans);
+    }
+
+    .pill-end {
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+
+    .pill-hole {
+      background: var(--cyan-soft);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .pill-centre {
+      background: var(--copper-soft);
+      color: #f6b26b;
+      border: 1px solid var(--copper-border);
+    }
+
+    .print-only-header {
+      display: none;
+    }
+
+    /* Print / PDF */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+
+      .topbar,
+      .input-column {
+        display: none !important;
+      }
+
+      .print-only-header {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-bottom: 2px solid #b56122;
+        padding-bottom: 8px;
+        margin-bottom: 14px;
+      }
+
+      .print-only-header h1 {
+        margin: 0;
+        font-size: 16pt;
+        color: #111827;
+      }
+
+      .print-only-header p {
+        margin: 2px 0 0;
+        font-size: 9pt;
+        color: #4b5563;
+      }
+
+      .workspace {
+        display: block !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+
+      .card, .kpi-card {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+        margin-bottom: 12px;
+      }
+
+      .card-header, th {
+        background: #f1f5f9 !important;
+        color: #111827 !important;
+      }
+
+      .card-title, .kpi-card.highlight .kpi-value {
+        color: #9a4f1b !important;
+      }
+
+      .kpi-value, td {
+        color: #111827 !important;
+      }
+
+      .svg-stage {
+        background: #0b1017 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(4, 1fr) !important;
+        margin-bottom: 12px;
+      }
+
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">Cu</div>
+        <div>
+          <h1>300-300 Copper Busbar Calculator</h1>
+          <p>Simple bending loss &amp; flat-bar mark-out sheet</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="btnReset">↺ Reset Example</button>
+        <button type="button" class="btn-primary" id="btnPrint">⎙ Print / Save PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Column: Simple Inputs -->
+    <div class="column input-column">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">1. Bar Setup</h2>
+          <span class="card-subtitle">300-300 Standard</span>
+        </div>
+        <div class="card-body">
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="inputT">Bar Thickness (mm)</label>
+              <div class="input-wrap">
+                <input id="inputT" class="has-unit" type="number" min="1" max="50" step="0.5" value="10" />
+                <span class="input-unit">mm</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="inputW">Bar Width (mm)</label>
+              <div class="input-wrap">
+                <input id="inputW" class="has-unit" type="number" min="5" max="300" step="1" value="50" />
+                <span class="input-unit">mm</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="field">
+            <label for="inputLoss90">Bend Loss / Deduction per 90° Bend</label>
+            <div class="input-wrap">
+              <input id="inputLoss90" class="has-unit" type="number" min="0" max="100" step="0.5" value="17" />
+              <span class="input-unit">mm</span>
+            </div>
+            <div class="helper-note">Adjust after a test bend on your 300-300</div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="field">
+            <label>Measure To</label>
+            <div class="segmented" role="group" aria-label="Measure To">
+              <button type="button" id="btnRefOutside" class="active">Outside Face</button>
+              <button type="button" id="btnRefInside">Inside Face</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">2. Legs, Bends &amp; Holes</h2>
+            <span class="card-subtitle">Left End (0 mm) &rarr; Right End</span>
+          </div>
+          <button type="button" class="btn-primary btn-sm" id="btnAddLeg">+ Add Leg</button>
+        </div>
+        <div class="card-body">
+          <div class="builder-list" id="builderList"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Prominent Drawings & Bench Outputs -->
+    <div class="column output-column">
+      <div class="print-only-header">
+        <div>
+          <h1>300-300 Copper Busbar Mark-Out Sheet</h1>
+          <p id="printMetaText"></p>
+        </div>
+        <div style="text-align: right; font-family: var(--font-mono); font-size: 9pt; color: #475569;">
+          Datum: Left Cut End = 0.0 mm
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="kpi-grid">
+        <div class="kpi-card highlight">
+          <div class="kpi-label">Total Flat Cut Length</div>
+          <div class="kpi-value" id="kpiFlatLen">0.0 mm</div>
+          <div class="kpi-sub" id="kpiSumLegs">Entered legs: 0 mm</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Number of Bends</div>
+          <div class="kpi-value" id="kpiBendCount">0</div>
+          <div class="kpi-sub" id="kpiTotalLoss">Total loss: 0.0 mm</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Number of Holes</div>
+          <div class="kpi-value" id="kpiHoleCount">0</div>
+          <div class="kpi-sub" id="kpiBarSize">10 &times; 50 mm Cu</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Approx. Weight</div>
+          <div class="kpi-value" id="kpiWeight">0.00 kg</div>
+          <div class="kpi-sub">Copper 8.96 g/cm&sup3;</div>
+        </div>
+      </div>
+
+      <!-- Diagram 1: Finished Bent Profile -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Finished Bent Profile (Side View)</h2>
+          <span class="card-subtitle">Auto-scaled copperwork preview</span>
+        </div>
+        <div class="card-body">
+          <div class="svg-stage">
+            <svg id="svgSideView" width="100%" height="320" viewBox="0 0 900 320" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="swatch" style="background:linear-gradient(180deg,#e08e45,#9a4f1b);"></span> Copper busbar</span>
+            <span class="legend-item"><span class="swatch" style="background:#38bdf8;"></span> Hole position</span>
+            <span class="legend-item"><span class="swatch" style="background:#f59e0b; border-radius:999px;"></span> Bend angle</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Diagram 2: Flat Bar Mark-Out -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Flat Bar Mark-Out (Cut &amp; Punch)</h2>
+          <span class="card-subtitle">Measure from Left End (0 mm)</span>
+        </div>
+        <div class="card-body">
+          <div class="svg-stage" style="min-height: 220px;">
+            <svg id="svgFlatView" width="100%" height="240" viewBox="0 0 900 240" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="swatch-line"></span> Bend Centre (scribe line)</span>
+            <span class="legend-item"><span class="swatch" style="background:#0b1017; border:2px solid #38bdf8; border-radius:999px;"></span> Hole (&Oslash;)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Single-Datum Mark-Out Table -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Mark-Out Table (From 0 mm Left End)</h2>
+          <span class="card-subtitle">All holes &amp; bend centres in order</span>
+        </div>
+        <div class="card-body" style="padding: 0;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Flat Pos (mm)</th>
+                  <th>Mark</th>
+                  <th>Item</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody id="coordTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const COPPER_DENSITY_G_CM3 = 8.96;
+      let idCounter = 1;
+      function uid() { return 'id_' + (idCounter++); }
+
+      function createDefaultState() {
+        return {
+          thickness: 10,
+          width: 50,
+          loss90: 17,
+          dimRef: 'outside', // 'outside' | 'inside'
+          legs: [
+            { id: uid(), length: 100, holes: [{ id: uid(), dist: 30, dia: 12 }] },
+            { id: uid(), length: 200, holes: [] },
+            { id: uid(), length: 100, holes: [{ id: uid(), dist: 70, dia: 12 }] }
+          ],
+          bends: [
+            { id: uid(), angle: 90, dir: 'up' },
+            { id: uid(), angle: 90, dir: 'down' }
+          ]
+        };
+      }
+
+      let state = createDefaultState();
+
+      // DOM elements
+      const elInputT = document.getElementById('inputT');
+      const elInputW = document.getElementById('inputW');
+      const elInputLoss90 = document.getElementById('inputLoss90');
+      const elBtnRefOutside = document.getElementById('btnRefOutside');
+      const elBtnRefInside = document.getElementById('btnRefInside');
+      const elBuilderList = document.getElementById('builderList');
+      const elBtnAddLeg = document.getElementById('btnAddLeg');
+      const elBtnReset = document.getElementById('btnReset');
+      const elBtnPrint = document.getElementById('btnPrint');
+
+      const elKpiFlatLen = document.getElementById('kpiFlatLen');
+      const elKpiSumLegs = document.getElementById('kpiSumLegs');
+      const elKpiBendCount = document.getElementById('kpiBendCount');
+      const elKpiTotalLoss = document.getElementById('kpiTotalLoss');
+      const elKpiHoleCount = document.getElementById('kpiHoleCount');
+      const elKpiBarSize = document.getElementById('kpiBarSize');
+      const elKpiWeight = document.getElementById('kpiWeight');
+      const elCoordTableBody = document.getElementById('coordTableBody');
+      const elSvgSide = document.getElementById('svgSideView');
+      const elSvgFlat = document.getElementById('svgFlatView');
+      const elPrintMeta = document.getElementById('printMetaText');
+
+      function fmt(val, dec = 1) {
+        return Number.isFinite(val) ? val.toFixed(dec) : '0.0';
+      }
+
+      function calculateAll() {
+        const T = Math.max(1, Number(state.thickness) || 10);
+        const W = Math.max(5, Number(state.width) || 50);
+        const loss90 = Math.max(0, Number(state.loss90) || 0);
+        const R = T; // Realistic inside bend radius = bar thickness (internal drawing/geometry)
+
+        const bendStats = state.bends.map((b, i) => {
+          const angle = Math.max(5, Math.min(175, Number(b.angle) || 90));
+          const rad = (angle * Math.PI) / 180;
+          const halfTan = Math.tan(rad / 2);
+          const OSSB = halfTan * (R + T);
+          const ISSB = halfTan * R;
+          const BD = (angle / 90) * loss90;
+          return { index: i, angle, dir: b.dir, OSSB, ISSB, BD };
+        });
+
+        // Convert leg dimensions to effective Outside Face length
+        const legsCalc = state.legs.map((leg, i) => {
+          const enteredLen = Math.max(0, Number(leg.length) || 0);
+          const prevBend = i > 0 ? bendStats[i - 1] : null;
+          const nextBend = i < state.legs.length - 1 ? bendStats[i] : null;
+          const deltaPrev = prevBend ? (prevBend.OSSB - prevBend.ISSB) : 0;
+          const deltaNext = nextBend ? (nextBend.OSSB - nextBend.ISSB) : 0;
+
+          const outsideLen = state.dimRef === 'inside'
+            ? enteredLen + deltaPrev + deltaNext
+            : enteredLen;
+
+          return {
+            index: i,
+            enteredLen,
+            outsideLen,
+            holes: leg.holes.map((h) => {
+              const dist = Math.max(0, Number(h.dist) || 0);
+              const dia = Math.max(1, Number(h.dia) || 10);
+              const distFromOutsideStart = state.dimRef === 'inside' && prevBend
+                ? dist + deltaPrev
+                : dist;
+              return { distEntered: dist, distFromOutsideStart, dia };
+            })
+          };
+        });
+
+        // Flat positions: cumulative outside legs minus cumulative bend deductions
+        let cumOutside = 0;
+        let cumBD = 0;
+        const bendFlatPositions = [];
+        const holeFlatPositions = [];
+
+        legsCalc.forEach((leg, i) => {
+          const legStartVirtual = cumOutside - cumBD;
+
+          leg.holes.forEach((h, hIdx) => {
+            holeFlatPositions.push({
+              legIndex: i,
+              holeIndex: hIdx,
+              flatPos: legStartVirtual + h.distFromOutsideStart,
+              dia: h.dia,
+              distEntered: h.distEntered
+            });
+          });
+
+          cumOutside += leg.outsideLen;
+
+          if (i < bendStats.length) {
+            const b = bendStats[i];
+            const bendCentre = cumOutside - cumBD - (b.BD / 2);
+            bendFlatPositions.push({
+              ...b,
+              bendCentre
+            });
+            cumBD += b.BD;
+          }
+        });
+
+        const totalFlatLength = Math.max(0, cumOutside - cumBD);
+        const sumEnteredLegs = legsCalc.reduce((acc, l) => acc + l.enteredLen, 0);
+        const weightKg = ((T / 10) * (W / 10) * (totalFlatLength / 10) * COPPER_DENSITY_G_CM3) / 1000;
+
+        return {
+          T, W, R, loss90,
+          legsCalc,
+          bendStats,
+          bendFlatPositions,
+          holeFlatPositions,
+          totalFlatLength,
+          sumEnteredLegs,
+          totalBD: cumBD,
+          weightKg
+        };
+      }
+
+      function renderBuilder() {
+        elBuilderList.innerHTML = '';
+
+        state.legs.forEach((leg, i) => {
+          const legDiv = document.createElement('div');
+          legDiv.className = 'leg-block';
+
+          const startLabel = i === 0
+            ? 'Left End'
+            : `Bend ${i}`;
+
+          legDiv.innerHTML = `
+            <div class="leg-header">
+              <span class="leg-badge">LEG ${i + 1}</span>
+              ${state.legs.length > 1
+                ? `<button type="button" class="btn-danger btn-sm" data-remove-leg="${i}">Remove</button>`
+                : ''}
+            </div>
+            <div class="field">
+              <label>Length (${state.dimRef === 'outside' ? 'Outside Face' : 'Inside Face'})</label>
+              <div class="input-wrap">
+                <input class="has-unit" type="number" min="1" step="0.5" value="${leg.length}" data-leg-len="${i}" />
+                <span class="input-unit">mm</span>
+              </div>
+            </div>
+            <div class="holes-section">
+              <div class="holes-header">
+                <span class="holes-title">Holes (from ${startLabel})</span>
+                <button type="button" class="btn-sm" data-add-hole="${i}">+ Hole</button>
+              </div>
+              <div id="holesWrap_${i}"></div>
+            </div>
+          `;
+
+          const holesWrap = legDiv.querySelector(`#holesWrap_${i}`);
+          if (leg.holes.length === 0) {
+            holesWrap.innerHTML = `<div style="font-size:0.72rem; color:var(--text-dim);">No holes on this leg.</div>`;
+          } else {
+            leg.holes.forEach((h, hIdx) => {
+              const row = document.createElement('div');
+              row.className = 'hole-row';
+              row.innerHTML = `
+                <div class="field">
+                  <label>Distance</label>
+                  <div class="input-wrap">
+                    <input class="has-unit" type="number" min="0" step="0.5" value="${h.dist}" data-hole-dist="${i}:${hIdx}" />
+                    <span class="input-unit">mm</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Diameter (&Oslash;)</label>
+                  <div class="input-wrap">
+                    <input class="has-unit" type="number" min="1" step="0.5" value="${h.dia}" data-hole-dia="${i}:${hIdx}" />
+                    <span class="input-unit">mm</span>
+                  </div>
+                </div>
+                <button type="button" class="btn-danger btn-sm" style="height:36px;" data-remove-hole="${i}:${hIdx}">&times;</button>
+              `;
+              holesWrap.appendChild(row);
+            });
+          }
+
+          elBuilderList.appendChild(legDiv);
+
+          if (i < state.bends.length) {
+            const bend = state.bends[i];
+            const bDiv = document.createElement('div');
+            bDiv.className = 'bend-connector';
+            bDiv.innerHTML = `
+              <span class="bend-tag">BEND ${i + 1}</span>
+              <div class="field">
+                <label>Angle</label>
+                <div class="input-wrap">
+                  <input class="has-unit" type="number" min="5" max="175" step="1" value="${bend.angle}" data-bend-angle="${i}" />
+                  <span class="input-unit">&deg;</span>
+                </div>
+              </div>
+              <div class="field">
+                <label>Direction</label>
+                <select data-bend-dir="${i}">
+                  <option value="up" ${bend.dir === 'up' ? 'selected' : ''}>&#9650; Up</option>
+                  <option value="down" ${bend.dir === 'down' ? 'selected' : ''}>&#9660; Down</option>
+                </select>
+              </div>
+            `;
+            elBuilderList.appendChild(bDiv);
+          }
+        });
+      }
+
+      function updateOutputs() {
+        const calc = calculateAll();
+
+        elKpiFlatLen.textContent = `${fmt(calc.totalFlatLength, 1)} mm`;
+        elKpiSumLegs.textContent = `Entered legs: ${fmt(calc.sumEnteredLegs, 0)} mm`;
+        elKpiBendCount.textContent = `${calc.bendStats.length}`;
+        elKpiTotalLoss.textContent = `Total loss: ${fmt(calc.totalBD, 1)} mm`;
+        elKpiHoleCount.textContent = `${calc.holeFlatPositions.length}`;
+        elKpiBarSize.textContent = `${calc.T} × ${calc.W} mm Cu`;
+        elKpiWeight.textContent = `${fmt(calc.weightKg, 2)} kg`;
+
+        elPrintMeta.textContent =
+          `Copper ${calc.T} × ${calc.W} mm | Bend Loss (90°): ${fmt(calc.loss90, 1)} mm | Measure To: ${state.dimRef === 'outside' ? 'Outside Face' : 'Inside Face'}`;
+
+        renderCoordTable(calc);
+        renderSideView(calc);
+        renderFlatView(calc);
+      }
+
+      function renderCoordTable(calc) {
+        const rows = [];
+
+        rows.push({
+          pos: 0,
+          type: 'end',
+          badge: 'CUT START',
+          item: 'Left End (Datum)',
+          notes: 'Zero mark'
+        });
+
+        calc.holeFlatPositions.forEach((h) => {
+          rows.push({
+            pos: h.flatPos,
+            type: 'hole',
+            badge: 'HOLE',
+            item: `Leg ${h.legIndex + 1} · Hole ${h.holeIndex + 1}`,
+            notes: `Ø${fmt(h.dia, 0)} mm`
+          });
+        });
+
+        calc.bendFlatPositions.forEach((b, i) => {
+          rows.push({
+            pos: b.bendCentre,
+            type: 'centre',
+            badge: 'BEND CENTRE',
+            item: `Bend ${i + 1} (${b.angle}° ${b.dir.toUpperCase()})`,
+            notes: `Scribe line · Loss ${fmt(b.BD, 1)} mm`
+          });
+        });
+
+        rows.push({
+          pos: calc.totalFlatLength,
+          type: 'end',
+          badge: 'CUT END',
+          item: 'Total Flat Cut Length',
+          notes: `Est. ${fmt(calc.weightKg, 2)} kg`
+        });
+
+        rows.sort((a, b) => a.pos - b.pos);
+
+        elCoordTableBody.innerHTML = rows.map((r) => {
+          const pillClass = r.type === 'hole' ? 'pill-hole'
+            : r.type === 'centre' ? 'pill-centre'
+            : 'pill-end';
+          return `
+            <tr>
+              <td style="font-weight:700; font-size:0.92rem;">${fmt(r.pos, 1)}</td>
+              <td><span class="pill ${pillClass}">${r.badge}</span></td>
+              <td style="font-family:var(--font-sans);">${r.item}</td>
+              <td style="font-family:var(--font-sans); color:var(--text-muted); font-size:0.8rem;">${r.notes}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderSideView(calc) {
+        const W = 900;
+        const H = 320;
+        const pad = 64;
+
+        let x = 0;
+        let y = 0;
+        let headingDeg = 0;
+
+        const pts = [{ x, y }];
+        const segInfos = [];
+        const bendMarkers = [];
+        const holeMarkers = [];
+
+        calc.legsCalc.forEach((leg, i) => {
+          const len = Math.max(15, leg.outsideLen);
+          const rad = (headingDeg * Math.PI) / 180;
+          const x2 = x + Math.cos(rad) * len;
+          const y2 = y + Math.sin(rad) * len;
+
+          segInfos.push({ x1: x, y1: y, x2, y2, len: leg.enteredLen, angleDeg: headingDeg, index: i });
+
+          leg.holes.forEach((h) => {
+            const frac = Math.min(1, Math.max(0, h.distFromOutsideStart / (leg.outsideLen || 1)));
+            holeMarkers.push({
+              x: x + (x2 - x) * frac,
+              y: y + (y2 - y) * frac,
+              angleDeg: headingDeg
+            });
+          });
+
+          x = x2;
+          y = y2;
+          pts.push({ x, y });
+
+          if (i < calc.bendStats.length) {
+            const b = calc.bendStats[i];
+            bendMarkers.push({ x, y, angle: b.angle, dir: b.dir, index: i });
+            headingDeg += (b.dir === 'up' ? -b.angle : b.angle);
+          }
+        });
+
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        pts.forEach((p) => {
+          minX = Math.min(minX, p.x);
+          maxX = Math.max(maxX, p.x);
+          minY = Math.min(minY, p.y);
+          maxY = Math.max(maxY, p.y);
+        });
+
+        const spanX = Math.max(30, maxX - minX);
+        const spanY = Math.max(30, maxY - minY);
+        const scale = Math.min((W - pad * 2) / spanX, (H - pad * 2) / spanY);
+
+        const cx = (minX + maxX) / 2;
+        const cy = (minY + maxY) / 2;
+        const tx = (px) => W / 2 + (px - cx) * scale;
+        const ty = (py) => H / 2 + (py - cy) * scale;
+
+        const barStroke = Math.max(10, Math.min(26, calc.T * scale));
+        const pathD = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${tx(p.x).toFixed(1)} ${ty(p.y).toFixed(1)}`).join(' ');
+
+        let svg = `
+          <defs>
+            <pattern id="gridSide" width="30" height="30" patternUnits="userSpaceOnUse">
+              <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#182231" stroke-width="1"/>
+            </pattern>
+            <linearGradient id="cuSideGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#e89a54" />
+              <stop offset="50%" stop-color="#c87533" />
+              <stop offset="100%" stop-color="#9a4f1b" />
+            </linearGradient>
+          </defs>
+          <rect width="${W}" height="${H}" fill="url(#gridSide)" />
+          <!-- Copper Bar Body (rounded bends) -->
+          <path d="${pathD}" fill="none" stroke="#5e2d0d" stroke-width="${barStroke + 4}" stroke-linecap="butt" stroke-linejoin="round" />
+          <path d="${pathD}" fill="none" stroke="url(#cuSideGrad)" stroke-width="${barStroke}" stroke-linecap="butt" stroke-linejoin="round" />
+          <path d="${pathD}" fill="none" stroke="#ffd2a6" stroke-width="1.2" stroke-opacity="0.4" stroke-linejoin="round" />
+        `;
+
+        // Hole markers
+        holeMarkers.forEach((h) => {
+          const hx = tx(h.x);
+          const hy = ty(h.y);
+          const normRad = ((h.angleDeg + 90) * Math.PI) / 180;
+          const dx = Math.cos(normRad) * (barStroke / 2 + 2);
+          const dy = Math.sin(normRad) * (barStroke / 2 + 2);
+          svg += `<line x1="${(hx - dx).toFixed(1)}" y1="${(hy - dy).toFixed(1)}" x2="${(hx + dx).toFixed(1)}" y2="${(hy + dy).toFixed(1)}" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" />`;
+          svg += `<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="3.5" fill="#0b1017" stroke="#38bdf8" stroke-width="1.5" />`;
+        });
+
+        // Leg labels
+        segInfos.forEach((s) => {
+          const mx = tx((s.x1 + s.x2) / 2);
+          const my = ty((s.y1 + s.y2) / 2);
+          const normRad = ((s.angleDeg - 90) * Math.PI) / 180;
+          const off = barStroke / 2 + 20;
+          const lx = mx + Math.cos(normRad) * off;
+          const ly = my + Math.sin(normRad) * off;
+          svg += `
+            <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="#f8fafc" font-size="12.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle" dominant-baseline="middle">
+              ${fmt(s.len, 0)} mm
+            </text>
+          `;
+        });
+
+        // Bend angle labels
+        bendMarkers.forEach((b) => {
+          const bx = tx(b.x);
+          const by = ty(b.y);
+          const labelY = b.dir === 'up' ? by + 24 : by - 20;
+          svg += `
+            <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="4" fill="#f59e0b" stroke="#0b1017" stroke-width="1.5" />
+            <text x="${bx.toFixed(1)}" y="${labelY.toFixed(1)}" fill="#fde68a" font-size="11" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">
+              ${b.angle}&deg; ${b.dir === 'up' ? '▲' : '▼'}
+            </text>
+          `;
+        });
+
+        // End dots
+        const p0 = pts[0];
+        const pN = pts[pts.length - 1];
+        svg += `
+          <circle cx="${tx(p0.x).toFixed(1)}" cy="${ty(p0.y).toFixed(1)}" r="3.5" fill="#94a3b8" />
+          <text x="${(tx(p0.x)).toFixed(1)}" y="${(ty(p0.y) + barStroke / 2 + 18).toFixed(1)}" fill="#94a3b8" font-size="10.5" font-family="ui-monospace, monospace" text-anchor="middle">0 mm</text>
+          <circle cx="${tx(pN.x).toFixed(1)}" cy="${ty(pN.y).toFixed(1)}" r="3.5" fill="#94a3b8" />
+        `;
+
+        elSvgSide.innerHTML = svg;
+      }
+
+      function renderFlatView(calc) {
+        const W = 900;
+        const H = 240;
+        const padL = 50;
+        const padR = 50;
+        const barY = 90;
+        const barH = Math.max(48, Math.min(74, calc.W * 1.15));
+        const usableW = W - padL - padR;
+        const flatLen = Math.max(1, calc.totalFlatLength);
+        const scale = usableW / flatLen;
+        const fx = (mm) => padL + mm * scale;
+
+        let svg = `
+          <defs>
+            <pattern id="gridFlat" width="30" height="30" patternUnits="userSpaceOnUse">
+              <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#182231" stroke-width="1"/>
+            </pattern>
+            <linearGradient id="cuFlatGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e89a54" stop-opacity="0.65" />
+              <stop offset="50%" stop-color="#c87533" stop-opacity="0.52" />
+              <stop offset="100%" stop-color="#9a4f1b" stop-opacity="0.65" />
+            </linearGradient>
+          </defs>
+          <rect width="${W}" height="${H}" fill="url(#gridFlat)" />
+
+          <!-- Flat Copper Bar -->
+          <rect x="${padL}" y="${barY}" width="${usableW}" height="${barH}" rx="2" fill="url(#cuFlatGrad)" stroke="#e08e45" stroke-width="2" />
+
+          <!-- Datum Lines -->
+          <line x1="${padL}" y1="${barY - 26}" x2="${padL}" y2="${barY + barH + 34}" stroke="#cbd5e1" stroke-width="1.5" />
+          <text x="${padL}" y="${barY - 32}" fill="#e2e8f0" font-size="11.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">0</text>
+          <line x1="${padL + usableW}" y1="${barY - 26}" x2="${padL + usableW}" y2="${barY + barH + 34}" stroke="#cbd5e1" stroke-width="1.5" />
+          <text x="${padL + usableW}" y="${barY - 32}" fill="#e2e8f0" font-size="11.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">${fmt(calc.totalFlatLength, 1)}</text>
+
+          <!-- Overall Cut Length Label -->
+          <line x1="${padL}" y1="${barY + barH + 28}" x2="${padL + usableW}" y2="${barY + barH + 28}" stroke="#94a3b8" stroke-width="1" />
+          <text x="${W / 2}" y="${barY + barH + 46}" fill="#f6b26b" font-size="12.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">
+            TOTAL FLAT CUT LENGTH: ${fmt(calc.totalFlatLength, 1)} mm
+          </text>
+        `;
+
+        // Bend centre scribe lines
+        calc.bendFlatPositions.forEach((b, i) => {
+          const xc = fx(b.bendCentre);
+          svg += `
+            <line x1="${xc.toFixed(1)}" y1="${barY - 18}" x2="${xc.toFixed(1)}" y2="${barY + barH + 14}" stroke="#fde68a" stroke-width="2" stroke-dasharray="6 4" />
+            <text x="${xc.toFixed(1)}" y="${barY - 24}" fill="#fde68a" font-size="11" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">
+              B${i + 1}: ${fmt(b.bendCentre, 1)}
+            </text>
+          `;
+        });
+
+        // Holes
+        calc.holeFlatPositions.forEach((h) => {
+          const hx = fx(h.flatPos);
+          const hy = barY + barH / 2;
+          const hr = Math.max(5.5, Math.min(14, (h.dia / 2) * scale));
+          svg += `
+            <line x1="${hx.toFixed(1)}" y1="${barY - 12}" x2="${hx.toFixed(1)}" y2="${barY + barH + 6}" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.5" />
+            <circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="${hr.toFixed(1)}" fill="#0b1017" stroke="#38bdf8" stroke-width="2.2" />
+            <text x="${hx.toFixed(1)}" y="${(hy - hr - 6).toFixed(1)}" fill="#7dd3fc" font-size="10.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">
+              Ø${fmt(h.dia, 0)}
+            </text>
+            <text x="${hx.toFixed(1)}" y="${(barY + barH + 17).toFixed(1)}" fill="#38bdf8" font-size="10.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">
+              ${fmt(h.flatPos, 1)}
+            </text>
+          `;
+        });
+
+        elSvgFlat.innerHTML = svg;
+      }
+
+      function syncSetupControls() {
+        elInputT.value = state.thickness;
+        elInputW.value = state.width;
+        elInputLoss90.value = state.loss90;
+        elBtnRefOutside.classList.toggle('active', state.dimRef === 'outside');
+        elBtnRefInside.classList.toggle('active', state.dimRef === 'inside');
+      }
+
+      // Event Listeners
+      elInputT.addEventListener('input', (e) => { state.thickness = parseFloat(e.target.value) || 1; updateOutputs(); });
+      elInputW.addEventListener('input', (e) => { state.width = parseFloat(e.target.value) || 5; updateOutputs(); });
+      elInputLoss90.addEventListener('input', (e) => { state.loss90 = parseFloat(e.target.value) || 0; updateOutputs(); });
+
+      elBtnRefOutside.addEventListener('click', () => { state.dimRef = 'outside'; syncSetupControls(); renderBuilder(); updateOutputs(); });
+      elBtnRefInside.addEventListener('click', () => { state.dimRef = 'inside'; syncSetupControls(); renderBuilder(); updateOutputs(); });
+
+      elBtnAddLeg.addEventListener('click', () => {
+        const lastDir = state.bends.length > 0 ? state.bends[state.bends.length - 1].dir : 'down';
+        state.bends.push({ id: uid(), angle: 90, dir: lastDir === 'up' ? 'down' : 'up' });
+        state.legs.push({ id: uid(), length: 100, holes: [] });
+        renderBuilder();
+        updateOutputs();
+      });
+
+      elBuilderList.addEventListener('input', (e) => {
+        const t = e.target;
+        if (t.hasAttribute('data-leg-len')) {
+          const i = Number(t.getAttribute('data-leg-len'));
+          state.legs[i].length = parseFloat(t.value) || 0;
+          updateOutputs();
+        } else if (t.hasAttribute('data-hole-dist')) {
+          const [i, h] = t.getAttribute('data-hole-dist').split(':').map(Number);
+          state.legs[i].holes[h].dist = parseFloat(t.value) || 0;
+          updateOutputs();
+        } else if (t.hasAttribute('data-hole-dia')) {
+          const [i, h] = t.getAttribute('data-hole-dia').split(':').map(Number);
+          state.legs[i].holes[h].dia = parseFloat(t.value) || 1;
+          updateOutputs();
+        } else if (t.hasAttribute('data-bend-angle')) {
+          const i = Number(t.getAttribute('data-bend-angle'));
+          state.bends[i].angle = parseFloat(t.value) || 90;
+          updateOutputs();
+        }
+      });
+
+      elBuilderList.addEventListener('change', (e) => {
+        const t = e.target;
+        if (t.hasAttribute('data-bend-dir')) {
+          const i = Number(t.getAttribute('data-bend-dir'));
+          state.bends[i].dir = t.value;
+          updateOutputs();
+        }
+      });
+
+      elBuilderList.addEventListener('click', (e) => {
+        const t = e.target;
+        if (t.hasAttribute('data-remove-leg')) {
+          const i = Number(t.getAttribute('data-remove-leg'));
+          if (state.legs.length <= 1) return;
+          state.legs.splice(i, 1);
+          if (i === 0) state.bends.shift();
+          else state.bends.splice(i - 1, 1);
+          renderBuilder();
+          updateOutputs();
+        } else if (t.hasAttribute('data-add-hole')) {
+          const i = Number(t.getAttribute('data-add-hole'));
+          const defaultPos = Math.round((state.legs[i].length || 100) / 2);
+          state.legs[i].holes.push({ id: uid(), dist: defaultPos, dia: 12 });
+          renderBuilder();
+          updateOutputs();
+        } else if (t.hasAttribute('data-remove-hole')) {
+          const [i, h] = t.getAttribute('data-remove-hole').split(':').map(Number);
+          state.legs[i].holes.splice(h, 1);
+          renderBuilder();
+          updateOutputs();
+        }
+      });
+
+      elBtnReset.addEventListener('click', () => {
+        state = createDefaultState();
+        syncSetupControls();
+        renderBuilder();
+        updateOutputs();
+      });
+
+      elBtnPrint.addEventListener('click', () => window.print());
+
+      syncSetupControls();
+      renderBuilder();
+      updateOutputs();
+    })();
+  </script>
+</body>
+</html>
