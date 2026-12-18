@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0f172a">
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-  <link rel="icon" type="image/png" href="favicon.png">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="favicon.png" />
   <title>300-300 Copper Busbar Calculator</title>
   <style>
     :root {
@@ -637,7 +637,7 @@
         <div class="brand-mark">Cu</div>
         <div>
           <h1>300-300 Copper Busbar Calculator</h1>
-          <p>Simple bending loss &amp; flat-bar mark-out sheet</p>
+          <p>Simple bending loss & flat-bar mark-out sheet</p>
         </div>
       </div>
       <div class="topbar-actions">
@@ -699,8 +699,8 @@
       <section class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">2. Legs, Bends &amp; Holes</h2>
-            <span class="card-subtitle">Left End (0 mm) &rarr; Right End</span>
+            <h2 class="card-title">2. Legs, Bends & Holes</h2>
+            <span class="card-subtitle">Left End (0 mm) → Right End</span>
           </div>
           <button type="button" class="btn-primary btn-sm" id="btnAddLeg">+ Add Leg</button>
         </div>
@@ -737,12 +737,12 @@
         <div class="kpi-card">
           <div class="kpi-label">Number of Holes</div>
           <div class="kpi-value" id="kpiHoleCount">0</div>
-          <div class="kpi-sub" id="kpiBarSize">10 &times; 50 mm Cu</div>
+          <div class="kpi-sub" id="kpiBarSize">10 × 50 mm Cu</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Approx. Weight</div>
           <div class="kpi-value" id="kpiWeight">0.00 kg</div>
-          <div class="kpi-sub">Copper 8.96 g/cm&sup3;</div>
+          <div class="kpi-sub">Copper 8.96 g/cm³</div>
         </div>
       </div>
 
@@ -767,7 +767,7 @@
       <!-- Diagram 2: Flat Bar Mark-Out -->
       <section class="card">
         <div class="card-header">
-          <h2 class="card-title">Flat Bar Mark-Out (Cut &amp; Punch)</h2>
+          <h2 class="card-title">Flat Bar Mark-Out (Cut & Punch)</h2>
           <span class="card-subtitle">Measure from Left End (0 mm)</span>
         </div>
         <div class="card-body">
@@ -776,7 +776,7 @@
           </div>
           <div class="legend-row">
             <span class="legend-item"><span class="swatch-line"></span> Bend Centre (scribe line)</span>
-            <span class="legend-item"><span class="swatch" style="background:#0b1017; border:2px solid #38bdf8; border-radius:999px;"></span> Hole (&Oslash;)</span>
+            <span class="legend-item"><span class="swatch" style="background:#0b1017; border:2px solid #38bdf8; border-radius:999px;"></span> Hole (Ø)</span>
           </div>
         </div>
       </section>
@@ -785,7 +785,7 @@
       <section class="card">
         <div class="card-header">
           <h2 class="card-title">Mark-Out Table (From 0 mm Left End)</h2>
-          <span class="card-subtitle">All holes &amp; bend centres in order</span>
+          <span class="card-subtitle">All holes & bend centres in order</span>
         </div>
         <div class="card-body" style="padding: 0;">
           <div class="table-wrap">
@@ -1003,13 +1003,13 @@
                   </div>
                 </div>
                 <div class="field">
-                  <label>Diameter (&Oslash;)</label>
+                  <label>Diameter (Ø)</label>
                   <div class="input-wrap">
                     <input class="has-unit" type="number" min="1" step="0.5" value="${h.dia}" data-hole-dia="${i}:${hIdx}" />
                     <span class="input-unit">mm</span>
                   </div>
                 </div>
-                <button type="button" class="btn-danger btn-sm" style="height:36px;" data-remove-hole="${i}:${hIdx}">&times;</button>
+                <button type="button" class="btn-danger btn-sm" style="height:36px;" data-remove-hole="${i}:${hIdx}">×</button>
               `;
               holesWrap.appendChild(row);
             });
@@ -1027,14 +1027,14 @@
                 <label>Angle</label>
                 <div class="input-wrap">
                   <input class="has-unit" type="number" min="5" max="175" step="1" value="${bend.angle}" data-bend-angle="${i}" />
-                  <span class="input-unit">&deg;</span>
+                  <span class="input-unit">°</span>
                 </div>
               </div>
               <div class="field">
                 <label>Direction</label>
                 <select data-bend-dir="${i}">
-                  <option value="up" ${bend.dir === 'up' ? 'selected' : ''}>&#9650; Up</option>
-                  <option value="down" ${bend.dir === 'down' ? 'selected' : ''}>&#9660; Down</option>
+                  <option value="up" ${bend.dir === 'up' ? 'selected' : ''}>▲ Up</option>
+                  <option value="down" ${bend.dir === 'down' ? 'selected' : ''}>▼ Down</option>
                 </select>
               </div>
             `;
@@ -1192,13 +1192,11 @@
             </linearGradient>
           </defs>
           <rect width="${W}" height="${H}" fill="url(#gridSide)" />
-          <!-- Copper Bar Body (rounded bends) -->
           <path d="${pathD}" fill="none" stroke="#5e2d0d" stroke-width="${barStroke + 4}" stroke-linecap="butt" stroke-linejoin="round" />
           <path d="${pathD}" fill="none" stroke="url(#cuSideGrad)" stroke-width="${barStroke}" stroke-linecap="butt" stroke-linejoin="round" />
           <path d="${pathD}" fill="none" stroke="#ffd2a6" stroke-width="1.2" stroke-opacity="0.4" stroke-linejoin="round" />
         `;
 
-        // Hole markers
         holeMarkers.forEach((h) => {
           const hx = tx(h.x);
           const hy = ty(h.y);
@@ -1209,7 +1207,6 @@
           svg += `<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="3.5" fill="#0b1017" stroke="#38bdf8" stroke-width="1.5" />`;
         });
 
-        // Leg labels
         segInfos.forEach((s) => {
           const mx = tx((s.x1 + s.x2) / 2);
           const my = ty((s.y1 + s.y2) / 2);
@@ -1224,7 +1221,6 @@
           `;
         });
 
-        // Bend angle labels
         bendMarkers.forEach((b) => {
           const bx = tx(b.x);
           const by = ty(b.y);
@@ -1232,12 +1228,11 @@
           svg += `
             <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="4" fill="#f59e0b" stroke="#0b1017" stroke-width="1.5" />
             <text x="${bx.toFixed(1)}" y="${labelY.toFixed(1)}" fill="#fde68a" font-size="11" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">
-              ${b.angle}&deg; ${b.dir === 'up' ? '▲' : '▼'}
+              ${b.angle}° ${b.dir === 'up' ? '▲' : '▼'}
             </text>
           `;
         });
 
-        // End dots
         const p0 = pts[0];
         const pN = pts[pts.length - 1];
         svg += `
@@ -1274,23 +1269,19 @@
           </defs>
           <rect width="${W}" height="${H}" fill="url(#gridFlat)" />
 
-          <!-- Flat Copper Bar -->
           <rect x="${padL}" y="${barY}" width="${usableW}" height="${barH}" rx="2" fill="url(#cuFlatGrad)" stroke="#e08e45" stroke-width="2" />
 
-          <!-- Datum Lines -->
           <line x1="${padL}" y1="${barY - 26}" x2="${padL}" y2="${barY + barH + 34}" stroke="#cbd5e1" stroke-width="1.5" />
           <text x="${padL}" y="${barY - 32}" fill="#e2e8f0" font-size="11.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">0</text>
           <line x1="${padL + usableW}" y1="${barY - 26}" x2="${padL + usableW}" y2="${barY + barH + 34}" stroke="#cbd5e1" stroke-width="1.5" />
           <text x="${padL + usableW}" y="${barY - 32}" fill="#e2e8f0" font-size="11.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">${fmt(calc.totalFlatLength, 1)}</text>
 
-          <!-- Overall Cut Length Label -->
           <line x1="${padL}" y1="${barY + barH + 28}" x2="${padL + usableW}" y2="${barY + barH + 28}" stroke="#94a3b8" stroke-width="1" />
           <text x="${W / 2}" y="${barY + barH + 46}" fill="#f6b26b" font-size="12.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">
             TOTAL FLAT CUT LENGTH: ${fmt(calc.totalFlatLength, 1)} mm
           </text>
         `;
 
-        // Bend centre scribe lines
         calc.bendFlatPositions.forEach((b, i) => {
           const xc = fx(b.bendCentre);
           svg += `
@@ -1301,7 +1292,6 @@
           `;
         });
 
-        // Holes
         calc.holeFlatPositions.forEach((h) => {
           const hx = fx(h.flatPos);
           const hy = barY + barH / 2;
@@ -1412,13 +1402,13 @@
       renderBuilder();
       updateOutputs();
     })();
-    <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js');
-    });
-  }
-</script>
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js');
+      });
+    }
   </script>
 </body>
 </html>
