@@ -162,7 +162,7 @@
       margin: 0 auto;
       padding: 18px 20px 40px;
       display: grid;
-      grid-template-columns: 390px minmax(0, 1fr);
+      grid-template-columns: 420px minmax(0, 1fr);
       gap: 18px;
       align-items: start;
     }
@@ -254,19 +254,19 @@
       border-radius: var(--radius-sm);
       color: var(--text-main);
       font-family: var(--font-mono);
-      font-size: 0.9rem;
-      padding: 8px 10px;
+      font-size: 0.86rem;
+      padding: 7px 8px;
       outline: none;
     }
 
     .input-wrap input.has-unit {
-      padding-right: 34px;
+      padding-right: 30px;
     }
 
     .input-unit {
       position: absolute;
-      right: 9px;
-      font-size: 0.72rem;
+      right: 8px;
+      font-size: 0.7rem;
       color: var(--text-dim);
       font-family: var(--font-mono);
       pointer-events: none;
@@ -275,6 +275,10 @@
     input:focus, select:focus {
       border-color: #f09e54;
       box-shadow: 0 0 0 2px rgba(240, 158, 84, 0.2);
+    }
+
+    input.edge-warn {
+      border-color: var(--danger);
     }
 
     /* Segmented toggle */
@@ -361,7 +365,7 @@
 
     .hole-row {
       display: grid;
-      grid-template-columns: 1fr 1fr auto;
+      grid-template-columns: 1fr 1fr 1fr auto;
       gap: 6px;
       align-items: end;
       margin-bottom: 6px;
@@ -486,6 +490,13 @@
       display: inline-block;
     }
 
+    .swatch-centre {
+      width: 16px;
+      height: 0;
+      border-top: 1px dotted #94a3b8;
+      display: inline-block;
+    }
+
     /* Coordinate Table */
     .table-wrap {
       overflow-x: auto;
@@ -545,6 +556,11 @@
       background: var(--copper-soft);
       color: #f6b26b;
       border: 1px solid var(--copper-border);
+    }
+
+    .warn-text {
+      color: var(--danger);
+      font-weight: 700;
     }
 
     .print-only-header {
@@ -706,6 +722,7 @@
         </div>
         <div class="card-body">
           <div class="builder-list" id="builderList"></div>
+          <div class="helper-note" style="margin-top:8px;">Hole offset: 0 = centre line, + = upper edge, − = lower edge.</div>
         </div>
       </section>
     </div>
@@ -776,7 +793,8 @@
           </div>
           <div class="legend-row">
             <span class="legend-item"><span class="swatch-line"></span> Bend Centre (scribe line)</span>
-            <span class="legend-item"><span class="swatch" style="background:#0b1017; border:2px solid #38bdf8; border-radius:999px;"></span> Hole (Ø)</span>
+            <span class="legend-item"><span class="swatch-centre"></span> Bar centre line</span>
+            <span class="legend-item"><span class="swatch" style="background:#0b1017; border:2px solid #38bdf8; border-radius:999px;"></span> Hole (Ø & offset)</span>
           </div>
         </div>
       </section>
@@ -821,9 +839,9 @@
           loss90: 17,
           dimRef: 'outside', // 'outside' | 'inside'
           legs: [
-            { id: uid(), length: 100, holes: [{ id: uid(), dist: 30, dia: 12 }] },
+            { id: uid(), length: 100, holes: [{ id: uid(), dist: 30, dia: 12, offset: 0 }] },
             { id: uid(), length: 200, holes: [] },
-            { id: uid(), length: 100, holes: [{ id: uid(), dist: 70, dia: 12 }] }
+            { id: uid(), length: 100, holes: [{ id: uid(), dist: 70, dia: 12, offset: 0 }] }
           ],
           bends: [
             { id: uid(), angle: 90, dir: 'up' },
@@ -861,6 +879,12 @@
         return Number.isFinite(val) ? val.toFixed(dec) : '0.0';
       }
 
+      function fmtSigned(val, dec = 1) {
+        if (!Number.isFinite(val)) return '0.0';
+        const s = val.toFixed(dec);
+        return val > 0 ? `+${s}` : s;
+      }
+
       function calculateAll() {
         const T = Math.max(1, Number(state.thickness) || 10);
         const W = Math.max(5, Number(state.width) || 50);
@@ -896,10 +920,12 @@
             holes: leg.holes.map((h) => {
               const dist = Math.max(0, Number(h.dist) || 0);
               const dia = Math.max(1, Number(h.dia) || 10);
+              const offset = Number(h.offset) || 0;
+              const edgeClearance = (W / 2) - (Math.abs(offset) + dia / 2);
               const distFromOutsideStart = state.dimRef === 'inside' && prevBend
                 ? dist + deltaPrev
                 : dist;
-              return { distEntered: dist, distFromOutsideStart, dia };
+              return { distEntered: dist, distFromOutsideStart, dia, offset, edgeClearance };
             })
           };
         });
@@ -919,6 +945,8 @@
               holeIndex: hIdx,
               flatPos: legStartVirtual + h.distFromOutsideStart,
               dia: h.dia,
+              offset: h.offset,
+              edgeClearance: h.edgeClearance,
               distEntered: h.distEntered
             });
           });
@@ -955,6 +983,7 @@
 
       function renderBuilder() {
         elBuilderList.innerHTML = '';
+        const halfW = (Number(state.width) || 50) / 2;
 
         state.legs.forEach((leg, i) => {
           const legDiv = document.createElement('div');
@@ -992,6 +1021,10 @@
             holesWrap.innerHTML = `<div style="font-size:0.72rem; color:var(--text-dim);">No holes on this leg.</div>`;
           } else {
             leg.holes.forEach((h, hIdx) => {
+              const offsetVal = Number(h.offset) || 0;
+              const diaVal = Math.max(1, Number(h.dia) || 10);
+              const outOfBounds = (Math.abs(offsetVal) + diaVal / 2) > halfW;
+
               const row = document.createElement('div');
               row.className = 'hole-row';
               row.innerHTML = `
@@ -1009,7 +1042,14 @@
                     <span class="input-unit">mm</span>
                   </div>
                 </div>
-                <button type="button" class="btn-danger btn-sm" style="height:36px;" data-remove-hole="${i}:${hIdx}">×</button>
+                <div class="field">
+                  <label>Offset</label>
+                  <div class="input-wrap">
+                    <input class="has-unit ${outOfBounds ? 'edge-warn' : ''}" type="number" step="0.5" value="${offsetVal}" data-hole-offset="${i}:${hIdx}" title="0 = centre, + = upper edge, - = lower edge" />
+                    <span class="input-unit">mm</span>
+                  </div>
+                </div>
+                <button type="button" class="btn-danger btn-sm" style="height:34px;" data-remove-hole="${i}:${hIdx}">×</button>
               `;
               holesWrap.appendChild(row);
             });
@@ -1074,12 +1114,15 @@
         });
 
         calc.holeFlatPositions.forEach((h) => {
+          const offsetText = Math.abs(h.offset) < 0.05 ? 'Centre' : `Offset ${fmtSigned(h.offset, 1)} mm`;
+          const edgeWarn = h.edgeClearance < 0;
           rows.push({
             pos: h.flatPos,
             type: 'hole',
             badge: 'HOLE',
             item: `Leg ${h.legIndex + 1} · Hole ${h.holeIndex + 1}`,
-            notes: `Ø${fmt(h.dia, 0)} mm`
+            notes: `Ø${fmt(h.dia, 0)} mm · ${offsetText}${edgeWarn ? ' (EDGE!)' : ''}`,
+            edgeWarn
           });
         });
 
@@ -1112,7 +1155,7 @@
               <td style="font-weight:700; font-size:0.92rem;">${fmt(r.pos, 1)}</td>
               <td><span class="pill ${pillClass}">${r.badge}</span></td>
               <td style="font-family:var(--font-sans);">${r.item}</td>
-              <td style="font-family:var(--font-sans); color:var(--text-muted); font-size:0.8rem;">${r.notes}</td>
+              <td style="font-family:var(--font-sans); color:var(--text-muted); font-size:0.8rem;" class="${r.edgeWarn ? 'warn-text' : ''}">${r.notes}</td>
             </tr>
           `;
         }).join('');
@@ -1249,12 +1292,15 @@
         const H = 240;
         const padL = 50;
         const padR = 50;
-        const barY = 90;
-        const barH = Math.max(48, Math.min(74, calc.W * 1.15));
+        const barY = 82;
+        const barH = Math.max(58, Math.min(88, calc.W * 1.4));
         const usableW = W - padL - padR;
         const flatLen = Math.max(1, calc.totalFlatLength);
         const scale = usableW / flatLen;
         const fx = (mm) => padL + mm * scale;
+        const halfW = calc.W / 2;
+        const centreY = barY + barH / 2;
+        const fy = (offsetMm) => centreY - (offsetMm / halfW) * (barH / 2);
 
         let svg = `
           <defs>
@@ -1270,6 +1316,7 @@
           <rect width="${W}" height="${H}" fill="url(#gridFlat)" />
 
           <rect x="${padL}" y="${barY}" width="${usableW}" height="${barH}" rx="2" fill="url(#cuFlatGrad)" stroke="#e08e45" stroke-width="2" />
+          <line x1="${padL}" y1="${centreY}" x2="${padL + usableW}" y2="${centreY}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 4" stroke-opacity="0.65" />
 
           <line x1="${padL}" y1="${barY - 26}" x2="${padL}" y2="${barY + barH + 34}" stroke="#cbd5e1" stroke-width="1.5" />
           <text x="${padL}" y="${barY - 32}" fill="#e2e8f0" font-size="11.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">0</text>
@@ -1294,15 +1341,17 @@
 
         calc.holeFlatPositions.forEach((h) => {
           const hx = fx(h.flatPos);
-          const hy = barY + barH / 2;
-          const hr = Math.max(5.5, Math.min(14, (h.dia / 2) * scale));
+          const hy = fy(h.offset);
+          const hr = Math.max(5.5, Math.min(14, (h.dia / 2) * (barH / calc.W)));
+          const strokeCol = h.edgeClearance < 0 ? '#f87171' : '#38bdf8';
+          const offsetTag = Math.abs(h.offset) < 0.05 ? '' : ` ${fmtSigned(h.offset, 1)}`;
           svg += `
-            <line x1="${hx.toFixed(1)}" y1="${barY - 12}" x2="${hx.toFixed(1)}" y2="${barY + barH + 6}" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.5" />
-            <circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="${hr.toFixed(1)}" fill="#0b1017" stroke="#38bdf8" stroke-width="2.2" />
-            <text x="${hx.toFixed(1)}" y="${(hy - hr - 6).toFixed(1)}" fill="#7dd3fc" font-size="10.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">
-              Ø${fmt(h.dia, 0)}
+            <line x1="${hx.toFixed(1)}" y1="${barY - 12}" x2="${hx.toFixed(1)}" y2="${barY + barH + 6}" stroke="${strokeCol}" stroke-width="1" stroke-opacity="0.45" />
+            <circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="${hr.toFixed(1)}" fill="#0b1017" stroke="${strokeCol}" stroke-width="2.2" />
+            <text x="${hx.toFixed(1)}" y="${(hy - hr - 5).toFixed(1)}" fill="${strokeCol}" font-size="10" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">
+              Ø${fmt(h.dia, 0)}${offsetTag}
             </text>
-            <text x="${hx.toFixed(1)}" y="${(barY + barH + 17).toFixed(1)}" fill="#38bdf8" font-size="10.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">
+            <text x="${hx.toFixed(1)}" y="${(barY + barH + 17).toFixed(1)}" fill="${strokeCol}" font-size="10.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">
               ${fmt(h.flatPos, 1)}
             </text>
           `;
@@ -1321,7 +1370,7 @@
 
       // Event Listeners
       elInputT.addEventListener('input', (e) => { state.thickness = parseFloat(e.target.value) || 1; updateOutputs(); });
-      elInputW.addEventListener('input', (e) => { state.width = parseFloat(e.target.value) || 5; updateOutputs(); });
+      elInputW.addEventListener('input', (e) => { state.width = parseFloat(e.target.value) || 5; renderBuilder(); updateOutputs(); });
       elInputLoss90.addEventListener('input', (e) => { state.loss90 = parseFloat(e.target.value) || 0; updateOutputs(); });
 
       elBtnRefOutside.addEventListener('click', () => { state.dimRef = 'outside'; syncSetupControls(); renderBuilder(); updateOutputs(); });
@@ -1348,6 +1397,13 @@
         } else if (t.hasAttribute('data-hole-dia')) {
           const [i, h] = t.getAttribute('data-hole-dia').split(':').map(Number);
           state.legs[i].holes[h].dia = parseFloat(t.value) || 1;
+          updateOutputs();
+        } else if (t.hasAttribute('data-hole-offset')) {
+          const [i, h] = t.getAttribute('data-hole-offset').split(':').map(Number);
+          state.legs[i].holes[h].offset = parseFloat(t.value) || 0;
+          const halfW = (Number(state.width) || 50) / 2;
+          const diaVal = Math.max(1, Number(state.legs[i].holes[h].dia) || 10);
+          t.classList.toggle('edge-warn', (Math.abs(state.legs[i].holes[h].offset) + diaVal / 2) > halfW);
           updateOutputs();
         } else if (t.hasAttribute('data-bend-angle')) {
           const i = Number(t.getAttribute('data-bend-angle'));
@@ -1378,7 +1434,7 @@
         } else if (t.hasAttribute('data-add-hole')) {
           const i = Number(t.getAttribute('data-add-hole'));
           const defaultPos = Math.round((state.legs[i].length || 100) / 2);
-          state.legs[i].holes.push({ id: uid(), dist: defaultPos, dia: 12 });
+          state.legs[i].holes.push({ id: uid(), dist: defaultPos, dia: 12, offset: 0 });
           renderBuilder();
           updateOutputs();
         } else if (t.hasAttribute('data-remove-hole')) {
